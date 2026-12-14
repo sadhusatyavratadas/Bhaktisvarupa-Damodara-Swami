@@ -2,7 +2,7 @@
 <html lang="en" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
-<meta name="google-site-verification" googlef248c0740e98b614.html />
+  <meta name="google-site-verification" googlef248c0740e98b614.html />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>The Luminous Synthesis — A Living Mandala of Gratitude for Sripada Bhaktisvarupa Damodara Swami</title>
 
@@ -324,7 +324,7 @@
         <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
           <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-cosmic-800/90 border border-temple-400/35 text-temple-400 text-xs font-semibold tracking-widest uppercase">
             <span class="w-2 h-2 rounded-full bg-temple-400 animate-ping"></span>
-            <span>Odana-Ṣaṣṭhī • Dec 9, 1937 – Oct 2, 2006 • <span id="syncStatusLabel">Live Sanctuary</span></span>
+            <span>Odana-Ṣaṣṭhī • Dec 9, 1937 – Oct 2, 2006 • <span id="syncStatusLabel">Connecting Global Sanctuary...</span></span>
           </div>
 
           <h1 class="font-display text-3xl sm:text-5xl lg:text-[3.25rem] font-bold text-ivory-50 leading-[1.15] tracking-wide">
@@ -876,11 +876,35 @@
     </div>
   </div>
 
-  <script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, addDoc, updateDoc, increment, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // CLOUD SYNC CONFIGURATION (Paste your own Firebase web config below when
+    // hosting on GitHub Pages so all visitors worldwide share live offerings)
+    // =========================================================================
+    const PUBLIC_FIREBASE_CONFIG = {
+        apiKey: "AIzaSyDxwQeOoFJn2rTdvB4yU1D8o3nSHIjhLl0",
+  authDomain: "sripada-maharaja-mandala.firebaseapp.com",
+  projectId: "sripada-maharaja-mandala",
+  storageBucket: "sripada-maharaja-mandala.firebasestorage.app",
+  messagingSenderId: "742665947275",
+  appId: "1:742665947275:web:4fc7bfd89eab235c57ec8e",
+  measurementId: "G-958F4ZQJ0B"
+    };
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'sripada-maharaja-mandala';
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let cloudSyncEnabled = false;
+
     // 1. INITIAL DEVOTIONAL OFFERINGS ACROSS THE THREE ORBITS
     const initialOfferings = [
       {
-        id: 1,
+        id: 'seed-1',
         name: "Dr. Subhashish Chatterjee",
         spiritualName: "Sripada Sevaka Das",
         city: "Kolkata",
@@ -889,10 +913,11 @@
         symbol: "Quantum Star",
         language: "English",
         pushpanjali: 48,
+        createdAt: 1700000001000,
         message: "Working alongside you at the Bhaktivedanta Institute in Kolkata transformed how I viewed chemistry and consciousness. You taught us that genuine scientific inquiry never diminishes wonder—it bows before the Supreme Creator."
       },
       {
-        id: 2,
+        id: 'seed-2',
         name: "Yumnam Priyobrata Singh",
         spiritualName: "Vraja Kishora Das",
         city: "Imphal",
@@ -901,10 +926,11 @@
         symbol: "Manipuri Jasmine",
         language: "Meitei / Manipuri",
         pushpanjali: 64,
+        createdAt: 1700000002000,
         message: "ইবুংঙো শ্রীপাদ মহারাজ, নহাক্কী মণিপুরী সংকীর্ত্তন অমসুং শ্রীমদ্ভাগবতকী মঙালনা ঐখোয়গী থম্মোয়বু লমজিংলি। Through Ranganiketan and your soulful kirtans, you carried the sacred fragrance of Manipur’s Bhakti culture to every corner of the globe."
       },
       {
-        id: 3,
+        id: 'seed-3',
         name: "Dr. Elena Rostova",
         spiritualName: "Radha Madhavi Devi Dasi",
         city: "Berkeley",
@@ -913,10 +939,11 @@
         symbol: "Golden Lotus",
         language: "English",
         pushpanjali: 53,
+        createdAt: 1700000003000,
         message: "Your unalloyed loyalty to Srila Prabhupada was the axis around which your entire life revolved. Even after hours of international symposiums with Nobel Laureates, you would sit with devotees and sing Hare Krishna with tears of pure Vraja-prema."
       },
       {
-        id: 4,
+        id: 'seed-4',
         name: "Pandit Haridas Sharma",
         spiritualName: "Bhakti Siddhanta Das",
         city: "Vrindavan",
@@ -925,10 +952,11 @@
         symbol: "Sacred Diya",
         language: "Sanskrit",
         pushpanjali: 41,
+        createdAt: 1700000004000,
         message: "नमः सद्भक्तमणये मणिपुरोद्भवाय च। श्रीलप्रभुपादवाणीनां प्रचारनिरताय ते॥ At your samadhi mandir in Sri Radha-Kunda, we still feel your gentle, encouraging smile inspiring every aspiring scientist and devotee."
       },
       {
-        id: 5,
+        id: 'seed-5',
         name: "Prof. Kenji Takahashi",
         spiritualName: "Govinda Charan Das",
         city: "Tokyo",
@@ -937,10 +965,11 @@
         symbol: "Quantum Star",
         language: "English",
         pushpanjali: 37,
+        createdAt: 1700000005000,
         message: "Your dialogues in Life Comes from Life gave me the courage as a molecular biologist to speak openly about consciousness and purpose. Thank you for building a bridge of respect between laboratory rigor and Vedantic wisdom."
       },
       {
-        id: 6,
+        id: 'seed-6',
         name: "Ningombam Sunita Devi",
         spiritualName: "Lalita Sundari Devi Dasi",
         city: "Toubul, Bishnupur",
@@ -949,6 +978,7 @@
         symbol: "Golden Lotus",
         language: "Hindi",
         pushpanjali: 59,
+        createdAt: 1700000006000,
         message: "तौबुल की पवित्र भूमि से निकलकर आपने पूरे विश्व में श्रील प्रभुपाद और भगवान श्रीकृष्ण के नाम का प्रकाश फैलाया। आपके द्वारा स्थापित विद्यालय और संकीर्तन परंपरा हमारी आने वाली पीढ़ियों के लिए अमूल्य धरोहर हैं।"
       }
     ];
@@ -1045,20 +1075,16 @@
       }
     ];
 
-    // 4. APPLICATION STATE & STORAGE KEYS
-    const STORAGE_KEYS = {
-      OFFERINGS: 'luminous_synthesis_offerings_v2',
-      DRAFT: 'luminous_synthesis_draft_v2',
-      DIYA: 'luminous_synthesis_diya_count_v2',
-      PORTRAIT: 'luminous_synthesis_portrait_v2'
-    };
-
-    let offerings = [];
-    let selectedNodeId = 1;
+    // 4. APPLICATION STATE
+    let offerings = [...initialOfferings];
+    let cloudOfferings = [];
+    let selectedNodeId = 'seed-1';
     let activePillarFilter = 'ALL';
     let currentExplorerView = 'mandala';
     let mandalaPaused = false;
     let diyaCount = 1084;
+    let draftMemory = {};
+    let portraitMemoryUrl = '';
 
     const pillarStyles = {
       'Bhakti & Guru-Nishtha': {
@@ -1082,11 +1108,8 @@
     };
 
     // INITIALIZATION
-    document.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener('DOMContentLoaded', async () => {
       initCelestialStarfield();
-      loadStoredData();
-      restoreDraftFields();
-      restoreSavedPortrait();
       renderMandalaNodes();
       renderChronicleGrid();
       selectTimelineEra(0);
@@ -1121,28 +1144,80 @@
       document.querySelectorAll('.draft-field').forEach(el => {
         el.addEventListener('input', saveDraftFields);
       });
+
+      await initCloudSync();
     });
 
-    function loadStoredData() {
+    async function initCloudSync() {
+      const statusLabel = document.getElementById('syncStatusLabel');
       try {
-        const savedOfferings = localStorage.getItem(STORAGE_KEYS.OFFERINGS);
-        offerings = savedOfferings ? JSON.parse(savedOfferings) : [...initialOfferings];
-        if (!Array.isArray(offerings) || offerings.length === 0) {
-          offerings = [...initialOfferings];
+        let activeConfig = null;
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          activeConfig = JSON.parse(__firebase_config);
+        } else if (PUBLIC_FIREBASE_CONFIG.apiKey && !PUBLIC_FIREBASE_CONFIG.apiKey.startsWith('PASTE_')) {
+          activeConfig = PUBLIC_FIREBASE_CONFIG;
         }
-        const savedDiya = localStorage.getItem(STORAGE_KEYS.DIYA);
-        if (savedDiya) diyaCount = parseInt(savedDiya, 10) || 1084;
-      } catch (e) {
-        offerings = [...initialOfferings];
-      }
-      document.getElementById('diyaCounterPill').textContent = diyaCount.toLocaleString();
-      selectedNodeId = offerings[0].id;
-    }
 
-    function saveOfferingsToStorage() {
-      try {
-        localStorage.setItem(STORAGE_KEYS.OFFERINGS, JSON.stringify(offerings));
-      } catch (e) {}
+        if (!activeConfig) {
+          if (statusLabel) statusLabel.textContent = 'Ready for Cloud Setup';
+          return;
+        }
+
+        const app = initializeApp(activeConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+
+        if (!currentUser) return;
+        cloudSyncEnabled = true;
+        if (statusLabel) statusLabel.textContent = 'Global Live Sync';
+
+        // Subscribe to public offerings collection
+        const offeringsCol = collection(db, 'artifacts', appId, 'public', 'data', 'offerings');
+        onSnapshot(
+          offeringsCol,
+          (snapshot) => {
+            const loaded = [];
+            snapshot.forEach((docSnap) => {
+              loaded.push({ id: docSnap.id, ...docSnap.data(), isCloud: true });
+            });
+            loaded.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            cloudOfferings = loaded;
+            offerings = [...cloudOfferings, ...initialOfferings];
+            renderMandalaNodes();
+            renderChronicleGrid();
+          },
+          (err) => {
+            console.error('Offerings sync error:', err);
+            if (statusLabel) statusLabel.textContent = 'Sanctuary Active';
+          }
+        );
+
+        // Subscribe to shared Diya counter document
+        const statsDoc = doc(db, 'artifacts', appId, 'public', 'data', 'sanctuary_stats', 'global');
+        onSnapshot(
+          statsDoc,
+          (docSnap) => {
+            if (docSnap.exists() && typeof docSnap.data().diyaCount === 'number') {
+              diyaCount = docSnap.data().diyaCount;
+              document.getElementById('diyaCounterPill').textContent = diyaCount.toLocaleString();
+            }
+          },
+          (err) => {
+            console.error('Stats sync error:', err);
+          }
+        );
+      } catch (err) {
+        console.error('Cloud init fallback:', err);
+        if (statusLabel) statusLabel.textContent = 'Sanctuary Active';
+      }
     }
 
     function syncSearchInputs(val, scrollToMandala = false) {
@@ -1290,7 +1365,7 @@
           const cx = 400 + style.radius * Math.cos(angle);
           const cy = 400 + style.radius * Math.sin(angle);
           const isMatched = filteredIds.has(item.id);
-          const isSelected = item.id === selectedNodeId;
+          const isSelected = String(item.id) === String(selectedNodeId);
 
           if (isSelected) {
             activeCoords = { x: cx, y: cy };
@@ -1298,11 +1373,12 @@
 
           const opacity = isMatched ? '1' : '0.2';
           const nodeRadius = isSelected ? 15 : 11;
+          const safeIdAttr = escapeHtml(String(item.id));
 
           svgMarkup += `
             <g class="mandala-node" opacity="${opacity}"
-               onclick="selectMandalaNode(${item.id})"
-               onmouseenter="showNodeTooltip(${item.id})"
+               onclick="selectMandalaNode('${safeIdAttr}')"
+               onmouseenter="showNodeTooltip('${safeIdAttr}')"
                onmouseleave="hideNodeTooltip()">
               ${isSelected ? `<circle cx="${cx}" cy="${cy}" r="22" fill="none" stroke="${style.color}" stroke-width="1.8" class="node-pulse" />` : ''}
               <circle cx="${cx}" cy="${cy}" r="${nodeRadius}" fill="#0A0E1A" stroke="${style.color}" stroke-width="${isSelected ? '2.6' : '1.8'}" filter="url(#nodeGlow)" />
@@ -1331,14 +1407,14 @@
     function stepSelectedNode(delta) {
       const list = getFilteredOfferings();
       if (list.length === 0) return;
-      const idx = list.findIndex(o => o.id === selectedNodeId);
+      const idx = list.findIndex(o => String(o.id) === String(selectedNodeId));
       const nextIdx = idx === -1 ? 0 : (idx + delta + list.length) % list.length;
       selectedNodeId = list[nextIdx].id;
       renderMandalaNodes();
     }
 
     function showNodeTooltip(id) {
-      const item = offerings.find(o => o.id === id);
+      const item = offerings.find(o => String(o.id) === String(id));
       const tip = document.getElementById('mandalaTooltip');
       if (!item || !tip) return;
       document.getElementById('tooltipName').textContent = item.name;
@@ -1352,7 +1428,7 @@
     }
 
     function updateManuscriptReader() {
-      const item = offerings.find(o => o.id === selectedNodeId) || offerings[0];
+      const item = offerings.find(o => String(o.id) === String(selectedNodeId)) || offerings[0];
       if (!item) return;
 
       const style = pillarStyles[item.pillar] || pillarStyles['Bhakti & Guru-Nishtha'];
@@ -1368,14 +1444,22 @@
       document.getElementById('readerPushpanjaliCount').textContent = item.pushpanjali || 1;
     }
 
-    function offerPushpanjaliToCurrent() {
-      const item = offerings.find(o => o.id === selectedNodeId);
+    async function offerPushpanjaliToCurrent() {
+      const item = offerings.find(o => String(o.id) === String(selectedNodeId));
       if (!item) return;
       item.pushpanjali = (item.pushpanjali || 0) + 1;
-      saveOfferingsToStorage();
       document.getElementById('readerPushpanjaliCount').textContent = item.pushpanjali;
       renderChronicleGrid();
       showToast(`Offered fragrant Puṣpāñjali to ${item.name}’s homage.`);
+
+      if (cloudSyncEnabled && db && currentUser && item.isCloud) {
+        try {
+          const itemRef = doc(db, 'artifacts', appId, 'public', 'data', 'offerings', String(item.id));
+          await updateDoc(itemRef, { pushpanjali: increment(1) });
+        } catch (err) {
+          console.error('Pushpanjali sync error:', err);
+        }
+      }
     }
 
     // RENDER CHRONICLE GRID VIEW
@@ -1399,6 +1483,7 @@
 
       grid.innerHTML = filtered.map(item => {
         const style = pillarStyles[item.pillar] || pillarStyles['Bhakti & Guru-Nishtha'];
+        const safeIdAttr = escapeHtml(String(item.id));
         return `
           <article class="glass-card rounded-3xl p-6 flex flex-col justify-between">
             <div>
@@ -1418,7 +1503,7 @@
               </p>
             </div>
             <div class="mt-5 pt-3 border-t border-ivory-100/10 flex items-center justify-between">
-              <button onclick="selectMandalaNode(${item.id}); setExplorerView('mandala');" class="text-xs font-bold text-temple-400 hover:underline">
+              <button onclick="selectMandalaNode('${safeIdAttr}'); setExplorerView('mandala');" class="text-xs font-bold text-temple-400 hover:underline">
                 View on Mandala &rarr;
               </button>
               <span class="text-xs text-lotus-400 font-semibold">🌺 ${item.pushpanjali || 1}</span>
@@ -1429,12 +1514,11 @@
     }
 
     // FORM SUBMISSION HANDLER
-    function handleMandalaSubmission(event) {
+    async function handleMandalaSubmission(event) {
       event.preventDefault();
       const fd = new FormData(event.target);
 
-      const newOffering = {
-        id: Date.now(),
+      const newOfferingData = {
         name: (fd.get('name') || '').trim(),
         spiritualName: (fd.get('spiritualName') || '').trim(),
         city: (fd.get('city') || '').trim(),
@@ -1443,35 +1527,48 @@
         symbol: fd.get('symbol') || 'Golden Lotus',
         language: fd.get('language') || 'English',
         pushpanjali: 1,
+        createdAt: Date.now(),
         message: (fd.get('message') || '').trim()
       };
 
-      if (!newOffering.name || !newOffering.message) return;
-
-      offerings.unshift(newOffering);
-      saveOfferingsToStorage();
+      if (!newOfferingData.name || !newOfferingData.message) return;
 
       clearDraftFields(false);
       event.target.reset();
-
       activePillarFilter = 'ALL';
-      selectedNodeId = newOffering.id;
       setExplorerView('mandala');
+
+      if (cloudSyncEnabled && db && currentUser) {
+        try {
+          const offeringsCol = collection(db, 'artifacts', appId, 'public', 'data', 'offerings');
+          const docRef = await addDoc(offeringsCol, {
+            ...newOfferingData,
+            authorUid: currentUser.uid
+          });
+          selectedNodeId = docRef.id;
+          playTempleBellChime();
+          showToast('Your offering is now live worldwide on Sripada Maharaja’s Mandala!');
+          document.getElementById('living-mandala').scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        } catch (err) {
+          console.error('Cloud publish error:', err);
+        }
+      }
+
+      const localEntry = { id: 'local-' + Date.now(), ...newOfferingData };
+      offerings.unshift(localEntry);
+      selectedNodeId = localEntry.id;
       renderMandalaNodes();
       renderChronicleGrid();
-
       playTempleBellChime();
-      showToast('Your offering has ignited as a luminous star on Sripada Maharaja’s Mandala!');
+      showToast('Your offering has ignited as a luminous star on the Mandala!');
       document.getElementById('living-mandala').scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
     // INTERACTIVE SACRED DIYA & WEB AUDIO TEMPLE CHIME
-    function lightSacredDiya() {
+    async function lightSacredDiya() {
       diyaCount += 1;
       document.getElementById('diyaCounterPill').textContent = diyaCount.toLocaleString();
-      try {
-        localStorage.setItem(STORAGE_KEYS.DIYA, String(diyaCount));
-      } catch (e) {}
 
       const aura = document.getElementById('diyaAura');
       if (aura) {
@@ -1485,6 +1582,15 @@
 
       playTempleBellChime();
       showToast('A sacred ghee lamp has been lit at the lotus feet of Sripada Maharaja.');
+
+      if (cloudSyncEnabled && db && currentUser) {
+        try {
+          const statsDoc = doc(db, 'artifacts', appId, 'public', 'data', 'sanctuary_stats', 'global');
+          await setDoc(statsDoc, { diyaCount: diyaCount }, { merge: true });
+        } catch (err) {
+          console.error('Diya sync error:', err);
+        }
+      }
     }
 
     function playTempleBellChime() {
@@ -1557,35 +1663,19 @@
       animate();
     }
 
-    // LOCAL DRAFT AUTO-SAVE
+    // IN-MEMORY DRAFT SAVE
     function saveDraftFields() {
       const draft = {};
       document.querySelectorAll('#mandalaInscribeForm .draft-field').forEach(el => {
         draft[el.name] = el.value;
       });
-      try {
-        localStorage.setItem(STORAGE_KEYS.DRAFT, JSON.stringify(draft));
-      } catch (e) {}
-    }
-
-    function restoreDraftFields() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEYS.DRAFT);
-        if (!saved) return;
-        const draft = JSON.parse(saved);
-        Object.entries(draft).forEach(([k, v]) => {
-          const el = document.querySelector(`#mandalaInscribeForm .draft-field[name="${k}"]`);
-          if (el) el.value = v;
-        });
-      } catch (e) {}
+      draftMemory = draft;
     }
 
     function clearDraftFields(notify = true) {
-      try {
-        localStorage.removeItem(STORAGE_KEYS.DRAFT);
-      } catch (e) {}
+      draftMemory = {};
       document.getElementById('mandalaInscribeForm').reset();
-      if (notify) showToast('Saved draft cleared.');
+      if (notify) showToast('Draft cleared.');
     }
 
     // TIMELINE ERA RENDERER
@@ -1676,10 +1766,8 @@
       const reader = new FileReader();
       reader.onload = function(e) {
         const dataUrl = e.target.result;
+        portraitMemoryUrl = dataUrl;
         applyPortraitDataUrl(dataUrl);
-        try {
-          localStorage.setItem(STORAGE_KEYS.PORTRAIT, dataUrl);
-        } catch (err) {}
         showToast('Portrait placed onto the Sanctuary Altar.');
       };
       reader.readAsDataURL(file);
@@ -1697,14 +1785,8 @@
       }
     }
 
-    function restoreSavedPortrait() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEYS.PORTRAIT);
-        if (saved) applyPortraitDataUrl(saved);
-      } catch (e) {}
-    }
-
     function clearPortraitFile() {
+      portraitMemoryUrl = '';
       const img = document.getElementById('uploadedAltarImg');
       const svg = document.getElementById('defaultAltarSvg');
       const clearBtn = document.getElementById('clearPortraitBtn');
@@ -1714,14 +1796,11 @@
       }
       if (svg) svg.classList.remove('hidden');
       if (clearBtn) clearBtn.classList.add('hidden');
-      try {
-        localStorage.removeItem(STORAGE_KEYS.PORTRAIT);
-      } catch (e) {}
       showToast('Altar restored to sacred yantra emblem.');
     }
 
     function copyCurrentOfferingText() {
-      const item = offerings.find(o => o.id === selectedNodeId);
+      const item = offerings.find(o => String(o.id) === String(selectedNodeId));
       if (!item) return;
       const textToCopy = `${item.name}${item.spiritualName ? ' (' + item.spiritualName + ')' : ''} — ${item.city}, ${item.country}\n\n“${item.message}”`;
       const ta = document.createElement('textarea');
@@ -1773,6 +1852,31 @@
         showToast('Unable to export JSON in this preview frame.');
       }
     }
+
+    // EXPOSE FUNCTIONS TO INLINE HTML HANDLERS
+    window.clearAllSearchQueries = clearAllSearchQueries;
+    window.downloadStandaloneHtml = downloadStandaloneHtml;
+    window.scrollToInscribe = scrollToInscribe;
+    window.toggleMobileMenu = toggleMobileMenu;
+    window.lightSacredDiya = lightSacredDiya;
+    window.toggleWordByWord = toggleWordByWord;
+    window.handlePortraitFile = handlePortraitFile;
+    window.clearPortraitFile = clearPortraitFile;
+    window.setExplorerView = setExplorerView;
+    window.setPillarFilter = setPillarFilter;
+    window.exportOfferingsJson = exportOfferingsJson;
+    window.toggleMandalaMotion = toggleMandalaMotion;
+    window.selectMandalaNode = selectMandalaNode;
+    window.showNodeTooltip = showNodeTooltip;
+    window.hideNodeTooltip = hideNodeTooltip;
+    window.offerPushpanjaliToCurrent = offerPushpanjaliToCurrent;
+    window.copyCurrentOfferingText = copyCurrentOfferingText;
+    window.stepSelectedNode = stepSelectedNode;
+    window.handleMandalaSubmission = handleMandalaSubmission;
+    window.clearDraftFields = clearDraftFields;
+    window.selectTimelineEra = selectTimelineEra;
+    window.openBookExcerpt = openBookExcerpt;
+    window.closeBookExcerptModal = closeBookExcerptModal;
 
     // UTILITIES
     function scrollToInscribe() {
